@@ -1,4 +1,5 @@
-extra_symbols := $(abspath $(O)/../air-modules/met_drv_v3/Module.symvers)
+MET_DRV_DIR := $(if $(wildcard $(O)/../air-modules/met_drv_v3/Module.symvers),$(abspath $(O)/../air-modules/met_drv_v3),$(abspath $(dir $(abspath $(lastword $(MAKEFILE_LIST))))/../..))
+extra_symbols := $(MET_DRV_DIR)/Module.symvers
 
 all: PRIVATE_SYMBOLS := $(extra_symbols)
 all:

@@ -51,6 +51,10 @@ ifneq (,$(wildcard mt6835))
 	PARAMS += mali,mt6835,mali_valhall,mali-r38p1,mali_valhall_r38p1_mt6835
 endif
 
+ifneq ($(MTK_GPU_PLATFORM),)
+	PARAMS := $(foreach p,$(PARAMS),$(if $(filter $(MTK_GPU_PLATFORM),$(subst $(comma), ,$(p))),$(p)))
+endif
+
 all modules_install clean: RULE := $(BUILD_RULE)
 all modules_install clean: MEMORY_GROUP_MANAGER := $(CONFIG_MALI_MEMORY_GROUP_MANAGER)
 all modules_install clean: PROTECTED_MEMORY_ALLOCATOR := $(CONFIG_MALI_PROTECTED_MEMORY_ALLOCATOR)

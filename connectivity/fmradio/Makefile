@@ -26,23 +26,24 @@ define clean_kernel_modules
    +$(MAKE) -C $(KERNEL_SRC) M=$(M)/Build/$(1) clean
 endef
 
-ifneq ($(wildcard $(abspath $(O)/../air-modules/connectivity/common/Module.symvers)) ,)
-    extra_symbols := $(abspath $(O)/../air-modules/connectivity/common/Module.symvers)
+MTK_CONN_DIR := $(if $(wildcard $(O)/../air-modules/connectivity/common/Module.symvers),$(abspath $(O)/../air-modules/connectivity),$(abspath $(dir $(abspath $(lastword $(MAKEFILE_LIST))))/..))
+ifneq ($(wildcard $(MTK_CONN_DIR)/common/Module.symvers),)
+    extra_symbols := $(MTK_CONN_DIR)/common/Module.symvers
     $(info [fm_drv:Makefile] wmt ready)
 endif
-ifneq ($(wildcard $(abspath $(O)/../air-modules/connectivity/conninfra/Module.symvers)) ,)
-    extra_symbols += $(abspath $(O)/../air-modules/connectivity/conninfra/Module.symvers)
+ifneq ($(wildcard $(MTK_CONN_DIR)/conninfra/Module.symvers),)
+    extra_symbols += $(MTK_CONN_DIR)/conninfra/Module.symvers
     $(info [fm_drv:Makefile] conninfra ready)
 endif
 
 all:
-ifdef CFG_FM_CHIP_ID
+ifneq ($(CFG_FM_CHIP_ID)$(CFG_FM_PLAT),)
 	$(info [fm_drv:Makefile] make LD = 1.0)
-	$(call build_kernel_modules,$(CFG_FM_PLAT),$(CFG_BUILD_CONNAC2),$(CFG_FM_CHIP_ID),$(CFG_FM_CHIP),$(extra_symbols))
+	$(call build_kernel_modules,$(CFG_FM_PLAT),$(if $(CFG_BUILD_CONNAC2),$(CFG_BUILD_CONNAC2),false),$(CFG_FM_CHIP_ID),$(CFG_FM_CHIP),$(extra_symbols))
 	#$(MAKE) -C $(KERNEL_SRC) M=$(M) modules $(KBUILD_OPTIONS)
 else
 	$(info [fm_drv:Makefile] make LD = 2.0)
-ifneq ($(wildcard $(abspath $(O)/../air-modules/connectivity/conninfra/Module.symvers)) ,)
+ifneq ($(wildcard $(MTK_CONN_DIR)/conninfra/Module.symvers),)
 	$(call build_kernel_modules,connac2x,true,,mt6635,$(extra_symbols))
 endif
 	$(call build_kernel_modules,mt6631_6635,false,,,$(extra_symbols))
@@ -56,13 +57,13 @@ endif
 endif
 
 modules_install:
-ifdef CFG_FM_CHIP_ID
+ifneq ($(CFG_FM_CHIP_ID)$(CFG_FM_PLAT),)
 	$(info [fm_drv:Makefile] install LD = 1.0)
-	$(call install_kernel_modules,$(CFG_FM_PLAT),$(CFG_BUILD_CONNAC2),$(CFG_FM_CHIP_ID),$(CFG_FM_CHIP),$(extra_symbols))
+	$(call install_kernel_modules,$(CFG_FM_PLAT),$(if $(CFG_BUILD_CONNAC2),$(CFG_BUILD_CONNAC2),false),$(CFG_FM_CHIP_ID),$(CFG_FM_CHIP),$(extra_symbols))
 	#$(MAKE) M=$(M) -C $(KERNEL_SRC) modules_install
 else
 	$(info [fm_drv:Makefile] install LD = 2.0)
-ifneq ($(wildcard $(abspath $(O)/../air-modules/connectivity/conninfra/Module.symvers)) ,)
+ifneq ($(wildcard $(MTK_CONN_DIR)/conninfra/Module.symvers),)
 	$(call install_kernel_modules,connac2x,true,,mt6635,$(extra_symbols))
 endif
 	$(call install_kernel_modules,mt6631_6635,false,,,$(extra_symbols))
@@ -76,13 +77,13 @@ endif
 endif
 
 clean:
-ifdef CFG_FM_CHIP_ID
+ifneq ($(CFG_FM_CHIP_ID)$(CFG_FM_PLAT),)
 	$(info [fm_drv:Makefile] clean LD = 1.0)
-	$(call clean_kernel_modules,$(CFG_FM_PLAT),$(CFG_BUILD_CONNAC2),$(CFG_FM_CHIP_ID),$(CFG_FM_CHIP),$(extra_symbols))
+	$(call clean_kernel_modules,$(CFG_FM_PLAT),$(if $(CFG_BUILD_CONNAC2),$(CFG_BUILD_CONNAC2),false),$(CFG_FM_CHIP_ID),$(CFG_FM_CHIP),$(extra_symbols))
 	#$(MAKE) -C $(KERNEL_SRC) M=$(M) clean
 else
 	$(info [fm_drv:Makefile] clean LD = 2.0)
-ifneq ($(wildcard $(abspath $(O)/../air-modules/connectivity/conninfra/Module.symvers)) ,)
+ifneq ($(wildcard $(MTK_CONN_DIR)/conninfra/Module.symvers),)
 	$(call clean_kernel_modules,connac2x,true,,mt6635,$(extra_symbols))
 endif
 	$(call clean_kernel_modules,mt6631_6635,false,,,$(extra_symbols))

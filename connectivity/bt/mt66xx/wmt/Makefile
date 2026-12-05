@@ -81,7 +81,7 @@ ifneq ($(CONFIG_MTK_CONNSYS_DEDICATED_LOG_PATH),)
 $(MODULE_NAME)-objs += fw_log_bt.o
 endif
 
-extra_symbols += $(abspath $(O)/../air-modules/connectivity/common/Module.symvers)
+extra_symbols += $(if $(wildcard $(O)/../air-modules/connectivity/common/Module.symvers),$(abspath $(O)/../air-modules/connectivity/common/Module.symvers),$(abspath $(dir $(abspath $(lastword $(MAKEFILE_LIST))))/../../../common/Module.symvers))
 
 all:
 	$(MAKE) -C $(KERNEL_SRC) M=$(M) modules $(KBUILD_OPTIONS) KBUILD_EXTRA_SYMBOLS="$(extra_symbols)"

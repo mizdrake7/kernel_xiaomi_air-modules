@@ -1,6 +1,6 @@
 export AUTOCONF_H=$(O)/include/generated/autoconf.h
 
-extra_symbols := $(abspath $(O)/../air-modules/connectivity/common/Module.symvers)
+extra_symbols := $(if $(wildcard $(O)/../air-modules/connectivity/common/Module.symvers),$(abspath $(O)/../air-modules/connectivity/common/Module.symvers),$(abspath $(dir $(abspath $(lastword $(MAKEFILE_LIST))))/../../common/Module.symvers))
 
 all: PRIVATE_SYSMBOLS := $(extra_symbols)
 all:

@@ -57,7 +57,7 @@ ccflags-y += -DCONFIG_SUPPORT_OPENWRT
 endif
 
 ifeq ($(srctree),)
-    srctree := $(PWD)/kernel-5.15
+    srctree := $(if $(KERNEL_SRC),$(KERNEL_SRC),$(PWD)/kernel-5.15)
 endif
 
 ifndef TOP
@@ -1984,8 +1984,9 @@ else
     ccflags-y += -Wframe-larger-than=2048
 endif
 
-extra_symbols += $(abspath $(O)/../air-modules/connectivity/common/Module.symvers)
-extra_symbols += $(abspath $(O)/../air-modules/connectivity/wlan/adaptor/build/connac1x/Module.symvers)
+MTK_CONN_DIR := $(if $(wildcard $(O)/../air-modules/connectivity/common/Module.symvers),$(abspath $(O)/../air-modules/connectivity),$(abspath $(dir $(abspath $(lastword $(MAKEFILE_LIST))))/../../..))
+extra_symbols += $(MTK_CONN_DIR)/common/Module.symvers
+extra_symbols += $(MTK_CONN_DIR)/wlan/adaptor/build/connac1x/Module.symvers
 
 all:
 	$(MAKE) -C $(KERNEL_SRC) M=$(M) modules $(KBUILD_OPTIONS) KBUILD_EXTRA_SYMBOLS="$(extra_symbols)"
